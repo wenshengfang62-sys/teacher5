@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>🧑‍🏫 教师成果看板</title>
+    <script src="https://cdn.jsdelivr.net/npm/hydrogen-js-sdk@2.2.3/dist/Bmob-2.2.3.min.js"></script>
+    <style>
+        body { background: #e8f3e4; font-family: sans-serif; padding: 20px; }
+        .board { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; }
+        .sub-card { background: white; border-radius: 15px; padding: 15px; border-left: 8px solid #6fbf4c; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .group-title { font-weight: bold; color: #1f5420; border-bottom: 1px dashed #ddd; margin-bottom: 10px; padding-bottom: 5px; }
+        .detail { font-size: 0.9rem; margin-bottom: 5px; line-height: 1.4; }
+        .label { font-weight: bold; color: #2b7a3e; margin-right: 5px; }
+    </style>
+</head>
+<body>
+    <h2 style="text-align:center; color:#1c4d2d;">🧑‍🏫 光合作用思路 · 实时看板</h2>
+    <div id="boardArea" class="board">正在同步云端数据...</div>
+
+    <script>
+        Bmob.initialize("82e391419403c960", "342815eb94da31f19ed7a90a8d051713");
+
+        function fetchResults() {
+            const query = Bmob.Query("Task"); // 修改后的短表名
+            query.order("-createdAt").find().then(results => {
+                if(results.length === 0) {
+                    document.getElementById('boardArea').innerHTML = '<p style="text-align:center; width:100%;">等待学生提交中...</p>';
+                    return;
+                }
+                let html = '';
+                results.forEach(res => {
+                    html += `<div class="sub-card">
+                        <div class="group-title">📌 ${res.groupName}</div>
+                        <div class="detail"><span class="label">🌾 原料:</span> ${res.rawMaterial || '-'}</div>
+                        <div class="detail"><span class="label">☀️ 条件:</span> ${res.condition || '-'}</div>
+                        <div class="detail"><span class="label">🌿 空间:</span> ${res.spatial || '-'}</div>
+                        <div class="detail"><span class="label">✨ 创新:</span> ${res.other || '-'}</div>
+                    </div>`;
+                });
+                document.getElementById('boardArea').innerHTML = html;
+            });
+        }
+        setInterval(fetchResults, 5000); 
+        fetchResults();
+    </script>
+</body>
+</html>
